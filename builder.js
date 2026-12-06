@@ -477,7 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var NEW_TEMPLATES = [
     "Timeline", "Swiss Grid", "Sage Sidebar", "Header Band", "Mono Index",
     "Noir Gold", "Vertical Name", "Bento Tiles", "Orbit", "Front Page",
-    "Sunbeam"
+    "Sunbeam", "Midnight"
   ];
 
   // A section with its own box, so each template can style it
@@ -546,6 +546,44 @@ document.addEventListener("DOMContentLoaded", function () {
       ? '<div class="c-photo"><img src="' + esc(data.photo) + '" alt=""></div>'
       : '<div class="c-photo">' + esc(initials()) + "</div>";
     var photoIfAny = hasPhoto ? photo : "";
+
+    if (templateName === "Midnight") {
+      // small line icons for the contact rows
+      var ICONS = {
+        Email: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+        Phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+        Location: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>',
+        Website: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+      };
+      var LABELS = { Email: "Email", Phone: "Phone", Location: "Address", Website: "Website" };
+      var contactBlock = "";
+      ["Email", "Phone", "Location", "Website"].forEach(function (kind) {
+        for (var m = 0; m < contact.length; m++) {
+          if (contact[m][0] !== kind) continue;
+          contactBlock += '<div class="x-ci">' + ICONS[kind] +
+            '<div><div class="x-ci-label">' + LABELS[kind] + '</div><div class="x-ci-value">' + contact[m][1] + "</div></div></div>";
+        }
+      });
+
+      var photoBlock = hasPhoto
+        ? '<div class="x-photo-block"><img src="' + esc(data.photo) + '" alt=""></div>'
+        : '<div class="x-photo-block"><span>' + esc(initials()) + "</span></div>";
+
+      return (
+        '<div class="x-side">' + photoBlock +
+          '<div class="x-side-body">' +
+            "<div>" + name + role + '<div class="x-rule"></div></div>' +
+            (contactBlock ? box("contact", "Contact", contactBlock) : "") +
+            skillsRows + certifications +
+          "</div>" +
+        "</div>" +
+        '<div class="x-main">' +
+          box("objective", "Profile", objectiveHtml()) +
+          box("exp", "Experience", entries(data.experience, true)) +
+          education + projects + custom +
+        "</div>"
+      );
+    }
 
     if (templateName === "Sunbeam") {
       // initials in the yellow circle, like "A | M"

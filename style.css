@@ -1571,6 +1571,57 @@ mark.st {
 .t-sunbeam .x-right .c-entry > p,
 .t-sunbeam .x-right .c-entry > .c-rich { grid-column: 2; color: var(--muted); line-height: 1.6; }
 
+/* ---------- Midnight: navy side panel with a big photo, timeline on the right ---------- */
+.t-midnight { --accent: #1b2a4a; --muted: #4a5163; --line-grey: #c9ccd3; color: #1f2430; font-family: "Poppins", Arial, sans-serif; }
+.thumb.x-tpl.t-midnight,
+.cv-live .thumb.x-tpl.t-midnight { flex-direction: row; }
+.t-midnight .x-side { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--accent); color: #ffffff; }
+/* the photo fills the top of the side panel; without one, big initials */
+.t-midnight .x-photo-block { height: 232px; flex-shrink: 0; overflow: hidden; background: #e6e8ec; display: flex; align-items: center; justify-content: center; }
+.t-midnight .x-photo-block img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.t-midnight .x-photo-block span { font-weight: 700; font-size: 64px; letter-spacing: 2px; color: var(--accent); }
+.t-midnight .x-side-body { padding: 26px 26px 30px; display: flex; flex-direction: column; gap: 24px; }
+.t-midnight .c-name,
+.cv-live .thumb.t-midnight .c-name { font-family: "Poppins", Arial, sans-serif; font-weight: 700; font-size: 31px; line-height: 1.08; letter-spacing: -0.3px; color: #ffffff; }
+.t-midnight .c-role { margin-top: 8px; font-size: 10.5px; font-weight: 400; letter-spacing: 1.4px; text-transform: uppercase; color: #ffffff; }
+.t-midnight .x-rule { width: 28px; height: 1.5px; margin-top: 12px; background: #ffffff; }
+.t-midnight .x-side .c-h { margin: 0 0 14px; font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: #ffffff; }
+.t-midnight .x-side .c-h::after { content: ""; display: block; width: 28px; height: 1.5px; margin-top: 7px; background: #ffffff; }
+/* contact rows: a small icon, then the label and the value */
+.t-midnight .x-ci { display: flex; gap: 12px; align-items: flex-start; overflow-wrap: anywhere; }
+.t-midnight .x-ci + .x-ci { margin-top: 12px; }
+.t-midnight .x-ci svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; fill: none; stroke: #ffffff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.t-midnight .x-ci-label { font-size: 9.5px; color: #c7cede; }
+.t-midnight .x-ci-value { font-size: 9.5px; color: #ffffff; }
+.t-midnight .x-side .c-skill-list { gap: 6px; font-size: 9.5px; }
+.t-midnight .x-side .c-skill-list div::before { content: ""; display: inline-block; width: 4px; height: 4px; margin-right: 9px; border-radius: 50%; background: #ffffff; vertical-align: middle; }
+.t-midnight .x-side .c-entry + .c-entry { margin-top: 8px; }
+.t-midnight .x-side .c-item { flex-direction: column; gap: 0; }
+.t-midnight .x-side .c-item b { font-size: 9.5px; color: #ffffff; }
+.t-midnight .x-side .c-item span,
+.t-midnight .x-side .c-place { font-size: 9px; color: #c7cede; }
+.t-midnight .x-side .c-rich { color: #e6e9f0; font-size: 9.5px; }
+/* right side */
+.t-midnight .x-main { flex: 1; min-width: 0; padding: 34px 30px 34px 32px; display: flex; flex-direction: column; gap: 24px; }
+.t-midnight .x-main .c-h { margin: 0 0 14px; font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent); }
+.t-midnight .x-main .c-h::after { content: ""; display: block; width: 28px; height: 1.5px; margin-top: 7px; background: var(--accent); }
+.t-midnight .x-main .c-sec-objective .c-rich,
+.t-midnight .x-main .c-sec-objective p { font-size: 10px; line-height: 1.7; color: #2b3140; }
+/* entries on a thin timeline: title, dates and place on the left, details on the right */
+.t-midnight .x-main .c-entry { position: relative; display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 14px; padding-left: 16px; }
+.t-midnight .x-main .c-entry::before { content: ""; position: absolute; left: 0; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: #5b6275; }
+.t-midnight .x-main .c-entry::after { content: ""; position: absolute; left: 3px; top: 12px; bottom: -14px; width: 1px; background: var(--line-grey); }
+.t-midnight .x-main .c-entry:last-child::after { bottom: 0; }
+.t-midnight .x-main .c-entry + .c-entry { margin-top: 14px; }
+.t-midnight .x-main .c-item { display: contents; }
+.t-midnight .x-main .c-item b { grid-column: 1; grid-row: 1; font-weight: 600; font-size: 10px; color: #1f2430; }
+.t-midnight .x-main .c-item span { grid-column: 1; grid-row: 2; white-space: normal; font-size: 9.5px; color: #1f2430; }
+.t-midnight .x-main .c-entry > .c-place { grid-column: 1; grid-row: 3; font-size: 9.5px; color: #1f2430; }
+.t-midnight .x-main .c-entry > p:not(.c-place),
+.t-midnight .x-main .c-entry > .c-rich { grid-column: 2; grid-row: 1 / span 4; margin: 0; font-size: 9.5px; line-height: 1.65; color: #2b3140; }
+/* the user's own sections without entries: plain text */
+.t-midnight .x-main .c-sec-custom .c-rich { font-size: 9.5px; line-height: 1.65; color: #2b3140; }
+
 /* Smaller cards need a smaller CV */
 @media (max-width: 1100px) {
   .thumb-box { --s: 0.42; }
