@@ -2138,6 +2138,12 @@ body.builder-page {
   min-width: 120px;
 }
 
+/* the Size list holds short numbers, so it can be narrower */
+.fmt-label + .rich-select.fmt-size {
+  min-width: 76px;
+  font-variant-numeric: tabular-nums;
+}
+
 .fmt-target {
   font-size: 13px;
   line-height: 1.4;

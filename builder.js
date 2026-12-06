@@ -256,13 +256,27 @@ document.addEventListener("DOMContentLoaded", function () {
     "Times New Roman": '"Times New Roman", serif',
     "Courier New": '"Courier New", monospace'
   };
+  // Older CVs used Small / Large / Extra large. New CVs use a number from 1 to 100.
   var SIZE_EM = { "2": "0.85em", "4": "1.25em", "5": "1.5em" };
+  var MAX_SIZE = 100;
+
+  // A size number from 1 to 100, or 0 when it is not one
+  function sizeNumber(value) {
+    var n = Number(value);
+    return n >= 1 && n <= MAX_SIZE && Math.floor(n) === n ? n : 0;
+  }
+
+  // The CSS font-size of a style: a number (px on the CV page), or an older word size
+  function sizeCss(st) {
+    if (sizeNumber(st.px)) return st.px + "px";
+    return SIZE_EM[st.size] || "";
+  }
 
   function styleCss(st) {
     if (!st) return "";
     var css = "";
     if (st.font && FONT_STACKS[st.font]) css += "font-family:" + FONT_STACKS[st.font] + ";";
-    if (SIZE_EM[st.size]) css += "font-size:" + SIZE_EM[st.size] + ";";
+    if (sizeCss(st)) css += "font-size:" + sizeCss(st) + ";";
     if (st.b) css += "font-weight:700;";
     if (st.i) css += "font-style:italic;";
     if (st.u) css += "text-decoration:underline;";
@@ -874,12 +888,19 @@ document.addEventListener("DOMContentLoaded", function () {
       // remove every attribute, except a font name or size we offer
       var face = node.getAttribute("face");
       var size = node.getAttribute("size");
+      var px = sizeNumber(node.getAttribute("data-px"));
       var arrows = tag === "UL" && node.classList.contains("arrows");
       while (node.attributes.length) node.removeAttribute(node.attributes[0].name);
       if (arrows) node.setAttribute("class", "arrows");     // a list with arrows
       if (tag === "FONT") {
         if (face && FONTS.indexOf(face) !== -1) node.setAttribute("face", face);
-        if (size === "2" || size === "3" || size === "4" || size === "5") node.setAttribute("size", size);
+        if (px) {
+          // a size number from the Size list: the style is made here, from the checked number
+          node.setAttribute("data-px", String(px));
+          node.setAttribute("style", "font-size:" + px + "px");
+        } else if (size === "2" || size === "3" || size === "4" || size === "5") {
+          node.setAttribute("size", size);
+        }
       }
     }
   }
@@ -1065,7 +1086,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function paintBox(el) {
     var st = styleOf(el) || {};
     el.style.fontFamily = st.font && FONT_STACKS[st.font] ? FONT_STACKS[st.font] : "";
-    el.style.fontSize = SIZE_EM[st.size] || "";
+    el.style.fontSize = sizeCss(st);
     el.style.fontWeight = st.b ? "700" : "";
     el.style.fontStyle = st.i ? "italic" : "";
     el.style.textDecoration = st.u ? "underline" : "";
@@ -1125,10 +1146,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Show the font and size of the box (or of the selected words)
     var font = "inherit";
-    var size = "3";
+    var size = "auto";
     if (ready && !isRich) {
       if (st.font) font = st.font;
-      if (st.size) size = st.size;
+      if (sizeNumber(st.px)) size = String(st.px);
     } else if (isRich) {
       font = currentRichFont();
       size = currentRichSize();
@@ -1149,9 +1170,32 @@ document.addEventListener("DOMContentLoaded", function () {
   function currentRichSize() {
     var node = window.getSelection().anchorNode;
     var element = node && (node.nodeType === 1 ? node : node.parentNode);
-    var font = element && element.closest ? element.closest("font[size]") : null;
-    if (font && activeBox.contains(font) && /^[2-5]$/.test(font.getAttribute("size"))) return font.getAttribute("size");
-    return "3";
+    var font = element && element.closest ? element.closest("font[data-px]") : null;
+    if (font && activeBox.contains(font) && sizeNumber(font.getAttribute("data-px"))) return font.getAttribute("data-px");
+    return "auto";
+  }
+
+  // Sets a size number (or Auto) on the selected words of a long box.
+  // The browser only knows sizes 1 to 7, so it marks the words with size 7,
+  // and then that mark is turned into the chosen number.
+  function setRichSize(box, value) {
+    var px = sizeNumber(value);
+    document.execCommand("fontSize", false, "7");
+    var marked = box.querySelectorAll('font[size="7"]');
+    for (var i = 0; i < marked.length; i++) {
+      // sizes chosen earlier inside these words give way to the new one
+      var inner = marked[i].querySelectorAll("font[data-px], font[size]");
+      for (var k = 0; k < inner.length; k++) {
+        inner[k].removeAttribute("data-px");
+        inner[k].removeAttribute("size");
+        inner[k].removeAttribute("style");
+      }
+      marked[i].removeAttribute("size");
+      if (px) {
+        marked[i].setAttribute("data-px", String(px));
+        marked[i].style.fontSize = px + "px";
+      }
+    }
   }
 
   editor.addEventListener("focusin", function (event) {
@@ -1176,7 +1220,8 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (command === "fontName") {
       if (FONT_STACKS[value]) st.font = value; else delete st.font;
     } else if (command === "fontSize") {
-      if (SIZE_EM[value]) st.size = value; else delete st.size;
+      delete st.size;                            // forget an older word size
+      if (sizeNumber(value)) st.px = sizeNumber(value); else delete st.px;
     } else return;
 
     ["b", "i", "u"].forEach(function (k) { if (!st[k]) delete st[k]; });
@@ -1211,7 +1256,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (command === "bulletList" || command === "arrowList") {
         toggleList(box, command === "arrowList");
       } else {
-        document.execCommand(command, false, value || null);
+        if (command === "fontSize") setRichSize(box, value);
+        else document.execCommand(command, false, value || null);
       }
     } catch (error) {
       // This browser does not support the command. The text stays as it is.
@@ -1381,6 +1427,17 @@ document.addEventListener("DOMContentLoaded", function () {
   if (window.ResizeObserver) {
     new ResizeObserver(fitCV).observe(stage);          // also when the side panel changes size
   }
+
+  // The Size list: Auto, then every number from 1 to 100
+  (function fillSizeList() {
+    var list = document.getElementById("fmt-size");
+    for (var n = 1; n <= MAX_SIZE; n++) {
+      var option = document.createElement("option");
+      option.value = String(n);
+      option.textContent = String(n);
+      list.appendChild(option);
+    }
+  })();
 
   // Start
   renderEverything();

@@ -61,11 +61,9 @@
             <option value="Courier New">Typewriter</option>
           </select>
           <label class="fmt-label" for="fmt-size">Size</label>
-          <select class="rich-select" id="fmt-size" data-rich-cmd="fontSize">
-            <option value="2">Small</option>
-            <option value="3" selected>Normal</option>
-            <option value="4">Large</option>
-            <option value="5">Extra large</option>
+          <!-- Sizes 1 to 100 are added by builder.js. Auto = the template's own size. -->
+          <select class="rich-select fmt-size" id="fmt-size" data-rich-cmd="fontSize">
+            <option value="auto" selected>Auto</option>
           </select>
           <button type="button" class="rich-btn" data-cmd="bold" aria-label="Bold"><b>B</b></button>
           <button type="button" class="rich-btn" data-cmd="italic" aria-label="Italic"><i>I</i></button>
