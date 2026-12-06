@@ -5,6 +5,7 @@
 
 /* ---------- Colors and fonts (change these to restyle the whole site) ---------- */
 :root {
+  color-scheme: light;      /* this site is always light: keeps the browser's own lists light too */
   --bg: #ffffff;            /* clean white background */
   --bg-soft: #f7f5f0;       /* soft ivory at the bottom */
   --text: #141a26;          /* deep ink for headings and text */
@@ -2173,12 +2174,20 @@ body.builder-page {
 
 .rich-select {
   width: auto;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
   padding: 7px 6px;
   border-radius: 8px;
+  color: var(--text);              /* dark words, also when the computer is in dark mode */
   background: var(--bg);
   border: 1px solid var(--line);
+}
+
+/* the open list of fonts and sizes: dark words on white */
+.rich-select option {
+  color: #141a26;
+  background: #ffffff;
 }
 
 .rich-btn {
